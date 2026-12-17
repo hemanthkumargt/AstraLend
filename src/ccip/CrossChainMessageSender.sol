@@ -61,7 +61,7 @@ contract CrossChainMessageSender is Ownable {
             data: _data,
             tokenAmounts: tokenAmounts,
             extraArgs: Client._argsToBytes(
-                Client.EVMExtraArgsV1({gasLimit: 1_000_000})
+                Client.EVMExtraArgsV1({gasLimit: 3_000_000})
             ),
             feeToken: address(0)
         });
