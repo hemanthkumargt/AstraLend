@@ -4,6 +4,17 @@ Cross-chain money market protocol enabling borrowing and lending across multiple
 
 Built to explore the challenges of maintaining consistency in cross-chain DeFi protocols. ~6,000 lines of Solidity across 50+ modular contracts.
 
+> **Note:** AstraLend is a university research project built by a team. The canonical repository is maintained by [NandakishorP](https://github.com/NandakishorP/AstraLend-AA-CCIP); this fork tracks my work on it.
+
+## 👤 My Contribution
+
+I owned the **cross-chain layer** end to end:
+
+- **Chainlink CCIP integration** — encoding lend/borrow intents on the source chain, then decoding and applying them on the destination, so collateral deposited on one chain can back a loan drawn on another.
+- **Real-world-asset (RWA) collateral flow** — RWAs tokenized and locked as on-chain collateral on their origin chain, with only CCIP state messages crossing networks under the hub-and-satellite model, keeping balances consistent across chains.
+- **Cross-chain verification** — round-trip tests on forked Ethereum and Arbitrum Sepolia using Foundry with `CCIPLocalSimulatorFork`, plus MetaMask connectivity.
+- Co-authored the accompanying **research paper** on cross-chain consistency, under faculty guidance.
+
 ## Features
 
 **Cross-Chain Functionality:**
