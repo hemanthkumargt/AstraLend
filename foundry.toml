@@ -18,7 +18,16 @@ remappings = [
     # chainlink-local v0.2.6 moved its CCIP dependency from a vendored `lib/ccip`
     # to the `chainlink-ccip` repo, which nests the Solidity under chains/evm.
     # Declared explicitly because auto-detection resolves it to the old path.
-    '@chainlink/contracts-ccip/=lib/chainlink-local/lib/chainlink-ccip/chains/evm/'
+    '@chainlink/contracts-ccip/=lib/chainlink-local/lib/chainlink-ccip/chains/evm/',
+    # chainlink-local v0.3.1 (CCIP 2.0) carries its own pinned OpenZeppelin and
+    # Chainlink trees under versioned directory names. Scope them to that lib so
+    # they do not collide with this project's own @openzeppelin/@chainlink roots.
+    'lib/chainlink-local/:@chainlink/local/src/=lib/chainlink-local/src/',
+    'lib/chainlink-local/:@chainlink/contracts-ccip/=lib/chainlink-local/lib/chainlink-ccip/chains/evm/',
+    'lib/chainlink-local/:@chainlink/contracts/=lib/chainlink-local/lib/chainlink-evm/contracts/',
+    'lib/chainlink-local/:@chainlink/policy-management/=lib/chainlink-local/lib/chainlink-ace/packages/policy-management/src/',
+    'lib/chainlink-local/:@openzeppelin/contracts@4.8.3/=lib/chainlink-local/lib/openzeppelin-contracts-4.8.3/contracts/',
+    'lib/chainlink-local/:@openzeppelin/contracts@5.3.0/=lib/chainlink-local/lib/openzeppelin-contracts-5.3.0/contracts/'
 ]
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

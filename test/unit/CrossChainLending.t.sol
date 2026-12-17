@@ -45,6 +45,9 @@ contract CrossChainLending is Test {
     StableCoin stableCoinSepolia;
     StableCoin stableCoinArbSepolia;
 
+    uint256 public constant SEPOLIA_FORK_BLOCK = 10765265;
+    uint256 public constant ARB_SEPOLIA_FORK_BLOCK = 264287521;
+
     uint8 public constant DECIMALS = 8;
     int256 public constant ETH_USD_PRICE = 1000e8;
 
@@ -68,8 +71,11 @@ contract CrossChainLending is Test {
     uint64[] public chainIdArbSepolia;
 
     function setUp() public {
-        sepoliaFork = vm.createSelectFork("eth");
-        arbSepoliaFork = vm.createFork("arb");
+        // Pinned so the suite is a function of code, not of the calendar.
+        // Unpinned forks follow the live testnet head, so state the tests
+        // assert on drifts out from under them between runs.
+        sepoliaFork = vm.createSelectFork("eth", SEPOLIA_FORK_BLOCK);
+        arbSepoliaFork = vm.createFork("arb", ARB_SEPOLIA_FORK_BLOCK);
         ccipLocalSimulatorFork = new CCIPLocalSimulatorFork();
         vm.makePersistent(address(ccipLocalSimulatorFork));
         sepoliaNetworkDetails = ccipLocalSimulatorFork.getNetworkDetails(
@@ -615,6 +621,10 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
 
         uint256 details = lendingPoolContractSepolia.getCollateralDetailsOfUser(
             421614,
@@ -642,8 +652,16 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         uint256 details = lendingPoolContractArbSepolia
             .getCollateralDetailsOfUser(421614, user, 0);
@@ -667,8 +685,20 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         uint256 deposit = lendingPoolContractArbSepolia.getUserBalance(
             11155111,
@@ -701,6 +731,10 @@ contract CrossChainLending is Test {
         );
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
         vm.startPrank(user);
@@ -714,6 +748,10 @@ contract CrossChainLending is Test {
 
         vm.stopPrank();
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         vm.selectFork(sepoliaFork);
 
         vm.startPrank(loanUser);
@@ -731,6 +769,10 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
 
@@ -747,8 +789,20 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         vm.warp(block.timestamp + 30 days);
 
         vm.selectFork(sepoliaFork);
@@ -773,6 +827,10 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         assertEq(
             lendingPoolContractArbSepolia
@@ -814,7 +872,15 @@ contract CrossChainLending is Test {
 
         vm.stopPrank();
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         uint256 userBalance1 = lendingPoolContractArbSepolia.getUserBalance(
             421614,
@@ -845,7 +911,15 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
 
@@ -872,9 +946,25 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
 
@@ -969,8 +1059,16 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
 
@@ -987,8 +1085,20 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.startPrank(loanUser);
 
@@ -1012,9 +1122,25 @@ contract CrossChainLending is Test {
 
         vm.stopPrank();
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         assertEq(
             lendingPoolContractArbSepolia
@@ -1048,6 +1174,10 @@ contract CrossChainLending is Test {
         );
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.deal(
             lendingPoolContractArbSepolia.getCrossChainMessageSenderAddress(),
@@ -1071,6 +1201,10 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.startPrank(loanUser);
 
@@ -1085,9 +1219,25 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
         vm.startPrank(loanUser);
@@ -1109,8 +1259,20 @@ contract CrossChainLending is Test {
 
         vm.stopPrank();
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         assertEq(
             lendingPoolContractArbSepolia
@@ -1142,6 +1304,10 @@ contract CrossChainLending is Test {
         );
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
         vm.startPrank(user);
@@ -1155,6 +1321,10 @@ contract CrossChainLending is Test {
 
         vm.stopPrank();
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.startPrank(user);
 
@@ -1171,7 +1341,15 @@ contract CrossChainLending is Test {
 
         vm.stopPrank();
         ccipLocalSimulatorFork.switchChainAndRouteMessage(sepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(sepoliaFork);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
 
@@ -1188,6 +1366,10 @@ contract CrossChainLending is Test {
         vm.stopPrank();
 
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         vm.selectFork(sepoliaFork);
 
@@ -1215,6 +1397,10 @@ contract CrossChainLending is Test {
 
         assertEq(loan.amountBorrowedInUSDT, 0);
         ccipLocalSimulatorFork.switchChainAndRouteMessage(arbSepoliaFork);
+        // The simulator only selects the destination fork as a side effect of
+        // routing an unprocessed message; with nothing pending it leaves the
+        // active fork untouched. Make the switch the test relies on explicit.
+        vm.selectFork(arbSepoliaFork);
 
         LoanManager.LoanDetails memory loan2 = lendingPoolContractArbSepolia
             .getLoanDetails(421614, loanUser, 0, 1);
